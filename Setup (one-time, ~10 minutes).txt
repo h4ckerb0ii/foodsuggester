@@ -1,0 +1,45 @@
+Setup (one-time, ~10 minutes)
+
+1 — Push to GitHub
+
+! git init
+! git add .
+! git commit -m "add cloud sync"
+Create a repo on GitHub, then:
+! git remote add origin https://github.com/YOUR_NAME/foodmap.git
+! git push -u origin main
+
+2 — Create the D1 database
+
+Install Wrangler once: npm install -g wrangler, then:
+! wrangler login
+! wrangler d1 create foodmap
+Copy the database_id it prints and paste it into wrangler.toml.
+
+3 — Apply the schema
+
+! wrangler d1 execute foodmap --remote --file=schema.sql
+
+4 — Deploy on Cloudflare Pages (with Functions)
+
+1. Go to Cloudflare Dashboard → Workers & Pages → Create → Pages → Connect to Git
+2. Select your repo
+3. Set Build output directory to food-places-sorter
+4. Leave build command blank
+5. Deploy
+
+5 — Bind D1 to your Pages project
+
+1. Go to your Pages project → Settings → Functions → D1 database bindings
+2. Add binding: Variable name = DB, D1 database = foodmap
+3. Re-deploy (Settings → Deployments → Retry latest)
+
+---
+Using sync
+
+1. Open the app → click ⚙️ Settings
+2. Under Cloud Sync, enter a passphrase (e.g. my-foodmap-2024)
+3. Click Save — initial sync runs automatically
+4. On any other device: open the same URL, enter the same passphrase → all your places appear
+
+The small dot in the header shows sync status: grey = no key, green = synced, blue pulse = syncing, red = error.
